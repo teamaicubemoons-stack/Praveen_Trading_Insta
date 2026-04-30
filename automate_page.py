@@ -155,12 +155,14 @@ def main():
             logger.info("Waiting for 1 minute before retrying...")
             time.sleep(60)
 
+# Start the Bot in a background thread
+# IMPORTANT: When deploying (e.g. Render), ensure you use only 1 Gunicorn worker (-w 1)
+# to avoid multiple bot instances logging in at once.
+logger.info("Initializing Bot background thread...")
+bot_thread = threading.Thread(target=main, daemon=True)
+bot_thread.start()
+
 if __name__ == "__main__":
-    # Start the Bot in a background thread so Flask can be the main process
-    logger.info("Initializing Bot background thread...")
-    bot_thread = threading.Thread(target=main, daemon=True)
-    bot_thread.start()
-    
-    # Run the Health Check server (Main Process)
-    logger.info("Starting Health Check server...")
+    # Run the Health Check server locally
+    logger.info("Starting local Health Check server...")
     run_web_server()

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: praveen-trading-insta-bot
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 1 automate_page:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.0
+      - key: IG_USERNAME
+        sync: false
+      - key: IG_PASSWORD
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SYSTEM_PROMPT
+        sync: false
