@@ -130,23 +130,34 @@ def get_unread_DMs(user):
                         # Skip messages sent by our own bot account
                         logger.info(f"Skipping message from bot's own account in thread {thread_id}")
                     else:
-                        # Only process and save messages from other users
-                        if last_seen != first_message:
-                            # Pass both the current message and the history for context
-                            new_messages[thread_id] = {
-                                "current": first_message,
-                                "history": messages # threads_dict[thread_id]
-                            }
-                            save_new_messages({thread_id: first_message}) # Save just the latest message for tracking
-                            print(f"New messages detected: {first_message['text']}\n")
-                            logger.info(f"New message detected from user {sender_id} in thread {thread_id}")
-                            
-                            # Process only this specific thread with context
-                            process_text(new_messages, user)
-                            # Clear new_messages to avoid re-processing in the loop
-                            new_messages = {}
+                        # Find all messages NEWER than last_seen
+                        new_msgs_to_process = []
+                        if last_seen:
+                            for msg in messages:
+                                if msg["message_id"] == last_seen["message_id"]:
+                                    break
+                                new_msgs_to_process.append(msg)
                         else:
-                            logger.info(f"No new message detected from user {sender_id} in thread {thread_id}")
+                            # If no history, just take the newest one
+                            new_msgs_to_process = [messages[0]]
+
+                        if new_msgs_to_process:
+                            # Combine text from all new messages (reverse to get chronological order)
+                            combined_text = " ".join([m["text"] for m in new_msgs_to_process[::-1] if m["text"]])
+                            
+                            if combined_text:
+                                new_messages[thread_id] = {
+                                    "current": new_msgs_to_process[0], # Use newest for metadata
+                                    "history": messages,
+                                    "combined_text": combined_text
+                                }
+                                save_new_messages({thread_id: new_msgs_to_process[0]})
+                                logger.info(f"New messages detected ({len(new_msgs_to_process)}): {combined_text}")
+                                
+                                process_text(new_messages, user)
+                                new_messages = {}
+                        else:
+                            logger.info(f"No new message detected in thread {thread_id}")
         save_entire_DMs(threads_dict)
 
     except Exception as e: 

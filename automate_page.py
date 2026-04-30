@@ -145,8 +145,8 @@ def main():
             elif random_val < 0.1: # Another 5% chance to check for stories
                 process_stories(user)
 
-            # 3. Wait for exactly 10 seconds before next check
-            wait_seconds = 10
+            # 3. Wait for exactly 5 seconds before next check
+            wait_seconds = 1
             logger.info(f"Task completed. Sleeping for {wait_seconds} seconds before next check.")
             time.sleep(wait_seconds)
 
