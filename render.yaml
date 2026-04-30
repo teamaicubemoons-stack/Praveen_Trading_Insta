@@ -1,6 +1,7 @@
 services:
   - type: web
     name: praveen-trading-insta-bot
+    plan: free
     env: python
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn -w 1 automate_page:app
